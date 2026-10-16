@@ -19,6 +19,7 @@
 
   programs.btop.enable = true;
   programs.lazygit.enable = true;
+  programs.k9s.enable = true;
 
 
   home = {
@@ -35,6 +36,7 @@
       lazygit
       nix-output-monitor
       cachix
+      kubectl
     ];
 
 
@@ -43,6 +45,7 @@
     '';
 
     sessionPath = [
+      "$HOME/.local/bin"
       "$HOME/.npm-packages/bin"
     ];
   };

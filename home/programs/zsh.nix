@@ -22,6 +22,11 @@
 
       # Source Go binaries
       export PATH="$HOME/go/bin:$PATH"
+
+      # Machine-local, unmanaged additions
+      if [ -f "$HOME/.zshrc.local" ]; then
+        source "$HOME/.zshrc.local"
+      fi
     '';
 
     plugins = [
