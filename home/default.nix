@@ -38,6 +38,7 @@
       nix-output-monitor
       cachix
       kubectl
+      ripgrep
     ];
 
 
