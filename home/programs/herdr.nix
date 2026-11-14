@@ -1,7 +1,5 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 let
-  configPath = ".config/herdr/config.toml";
-
   # Keybindings mirror tmux.nix. herdr defaults that collide with the tmux keys move to
   # alt/shift variants.
   keys = {
@@ -59,11 +57,6 @@ let
     ];
   };
 
-  declaredFile = (pkgs.formats.toml { }).generate "herdr-config.toml" {
-    onboarding = false;
-    inherit keys;
-  };
-
   # Copies the calling pane's terminal title (OSC 0/2) to its herdr tab label.
   # - Run from a Claude Code hook: Claude Code writes the conversation topic as the title.
   # - Only overwrites a default (all-digit) label or a label this script set before, so
@@ -95,29 +88,16 @@ let
   };
 in
 {
-  home.packages = [ pkgs.herdr tabTitle ];
+  home.packages = [ tabTitle ];
 
-  # herdr writes config.toml itself (onboarding, settings panel), so keep a writable copy:
-  # - [keys] is fully owned here; switches replace it.
-  # - Other declared keys win; keys herdr added itself are kept.
-  home.activation.herdrConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    config="$HOME/${configPath}"
-    run mkdir -p "$(dirname "$config")"
-    if [[ -L $config ]]; then run rm "$config"; fi
+  programs.herdr = {
+    enable = true;
+    settings = {
+      onboarding = false;
+      inherit keys;
+    };
+  };
 
-    current=$(mktemp)
-    if [[ -s $config ]]; then
-      ${pkgs.remarshal}/bin/toml2json "$config" >"$current"
-    else
-      echo '{}' >"$current"
-    fi
-
-    merged=$(mktemp)
-    ${lib.getExe pkgs.jq} -s '(.[0] | del(.keys)) * .[1]' \
-      "$current" <(${pkgs.remarshal}/bin/toml2json ${declaredFile}) \
-      | ${pkgs.remarshal}/bin/json2toml >"$merged"
-    run mv "$merged" "$config"
-    run chmod 644 "$config"
-    rm -f "$current"
-  '';
+  # Replaces the writable copy an earlier version of this module kept here.
+  xdg.configFile."herdr/config.toml".force = true;
 }
