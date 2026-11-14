@@ -10,6 +10,7 @@
     ./programs/direnv.nix
     ./programs/starship.nix
     ./programs/pi.nix
+    ./programs/herdr.nix
   ];
 
   catppuccin = {
