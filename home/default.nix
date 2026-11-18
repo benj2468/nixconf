@@ -39,6 +39,7 @@
       nix-output-monitor
       cachix
       kubectl
+      amazon-ecr-credential-helper
       just
       ripgrep
     ];
