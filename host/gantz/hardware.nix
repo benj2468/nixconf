@@ -6,7 +6,23 @@
 
   boot.kernelModules = [ "8821cu" ];
   boot.extraModulePackages = [
-    config.boot.kernelPackages.rtl8821cu
+    # nixpkgs now signs external modules and aggregateModules expects a
+    # <module>.ko.cer next to each one. rtl8821cu's own Makefile install just
+    # copies the .ko, so install through kbuild's modules_install instead
+    # (same approach as nixpkgs' broadcom-sta), which signs and writes the cert.
+    (config.boot.kernelPackages.rtl8821cu.overrideAttrs (old: {
+      makeFlags = (old.makeFlags or [ ]) ++ [
+        "INSTALL_MOD_PATH=${placeholder "out"}"
+        "INSTALL_MOD_DIR=kernel/net/wireless"
+        "DEPMOD=true"
+      ];
+      installFlags = [
+        "-C"
+        "${config.boot.kernelPackages.kernel.dev}/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/build"
+        "M=$(PWD)"
+      ];
+      installTargets = [ "modules_install" ];
+    }))
   ];
 
   hardware.enableRedistributableFirmware = true;
