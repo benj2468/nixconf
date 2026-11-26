@@ -12,6 +12,11 @@
 
   nix = {
     optimise.automatic = true;
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+    };
     settings = {
       auto-allocate-uids = true;
       auto-optimise-store = true;
