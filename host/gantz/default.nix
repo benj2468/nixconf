@@ -39,6 +39,7 @@
     {
       wayfinder-agents-ml = agent "ml"; # alias for `work ml`, valid before and after the roles refactor
       wayfinder-agents-security = agent "work security";
+      wayfinder-agents-routing = agent "work routing";
       wayfinder-agents-sweep = agent "sweep";
     };
   # Authoring roles hourly, staggered so they rarely contend for the agents'
@@ -56,6 +57,7 @@
     {
       wayfinder-agents-ml = at "*-*-* *:00:00";
       wayfinder-agents-security = at "*-*-* *:20:00";
+      wayfinder-agents-routing = at "*-*-* *:40:00";
       wayfinder-agents-sweep = at "*-*-* 23:30:00";
     };
 }
