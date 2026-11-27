@@ -105,6 +105,15 @@ in
         services.chrony = {
           enable = true;
           servers = [ "pool.ntp.org" ];
+          # VMs (gantz on the Mac) lose tens of minutes across host sleep,
+          # and the default `makestep 0.1 3` only steps in the first three
+          # updates, so it ends up slewing for hours. An R2 cache refuses
+          # requests from a clock that far off (RequestTimeTooSkewed). Step
+          # whenever the clock is more than 1 s off, with no limit. The
+          # module's `makestep.limit` option is `ints.positive`, so it can't
+          # express the unlimited `-1`.
+          makestep.enable = false;
+          extraConfig = "makestep 1 -1";
         };
 
         services.resolved.enable = false;
