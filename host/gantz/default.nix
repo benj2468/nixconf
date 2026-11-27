@@ -37,23 +37,25 @@
       };
     in
     {
-      wayfinder-agents-ml = agent "ml";
+      wayfinder-agents-ml = agent "ml"; # alias for `work ml`, valid before and after the roles refactor
+      wayfinder-agents-security = agent "work security";
       wayfinder-agents-sweep = agent "sweep";
     };
-  systemd.user.timers = {
-    wayfinder-agents-ml = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "hourly";
-        Persistent = true;
+  # Authoring roles hourly, staggered so they rarely contend for the agents'
+  # shared lock (a run that finds it taken skips to its next slot).
+  systemd.user.timers =
+    let
+      at = calendar: {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = calendar;
+          Persistent = true;
+        };
       };
+    in
+    {
+      wayfinder-agents-ml = at "*-*-* *:00:00";
+      wayfinder-agents-security = at "*-*-* *:20:00";
+      wayfinder-agents-sweep = at "*-*-* 23:30:00";
     };
-    wayfinder-agents-sweep = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "*-*-* 23:30:00";
-        Persistent = true;
-      };
-    };
-  };
 }
