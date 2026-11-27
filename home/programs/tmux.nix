@@ -1,4 +1,21 @@
-{ pkgs, ... }: {
+{ pkgs, config, ... }:
+let
+  # Claude Code agents: hooks (in ~/.claude/settings.json) call tmux-agent-state to tag each
+  # window working/waiting/done; the status bar and tmux-agents read those tags.
+  agentScript = name: runtimeInputs: pkgs.writeShellApplication {
+    inherit name runtimeInputs;
+    text = builtins.readFile ./tmux-agents/${name}.sh;
+  };
+  tmuxAgentState = agentScript "tmux-agent-state" [ config.programs.tmux.package pkgs.coreutils ];
+  tmuxAgents = agentScript "tmux-agents" [ config.programs.tmux.package pkgs.coreutils pkgs.gawk pkgs.gnugrep pkgs.fzf ];
+
+  # Agent state glyph for a tab: ▲ needs you, ◐ working, ● finished (unseen), · idle.
+  agentIcon = "#{?#{==:#{@agent_state},waiting},▲,#{?#{==:#{@agent_state},working},◐,#{?#{==:#{@agent_state},done},●,#{?#{@agent_state},·,}}}}";
+  agentIconColored = "#{?#{==:#{@agent_state},working},#[fg=#{@thm_yellow}]◐,#{?#{==:#{@agent_state},done},#[fg=#{@thm_green}]●,#{?#{@agent_state},#[fg=#{@thm_overlay_0}]·,}}}";
+in
+{
+  home.packages = [ tmuxAgentState tmuxAgents ];
+
   programs.tmux = {
     enable = true; # install tmux and manage ~/.config/tmux/tmux.conf via home-manager
 
@@ -69,9 +86,21 @@
       set -g status-right-length 100 # allow up to 100 columns of content on the right side
       set -g status-left-length 100 # allow up to 100 columns of content on the left side
       set -g status-left "" # empty left side (no session name block on the left)
-      set -g status-right "#{E:@catppuccin_status_session}" # right side starts with the session module
+      set -g status-right "#(tmux-agents summary)" # agent counts across all sessions: ▲ need you, ● finished, ◐ working
+      set -ag status-right "#{E:@catppuccin_status_session}" # then the session module
       set -ag status-right "#{E:@catppuccin_status_host}" # append the hostname module (-a = append)
       set -ag status-right "#{E:@catppuccin_status_date_time}" # append the date/time module
+
+      # ------------------------------------------------------------------
+      # Agent "traffic light" tabs (override catppuccin's window formats).
+      # A tab whose agent needs you turns solid red; others show a coloured state glyph.
+      # ------------------------------------------------------------------
+      set -g status-interval 2 # refresh the agent counts every 2s
+      set -g window-status-separator " " # one space between tabs
+      setw -g window-status-format "#{?#{==:#{@agent_state},waiting},#[bg=#{@thm_red} fg=#{@thm_crust} bold] #I #W ▲ ,#[bg=#{@thm_surface_0} fg=#{@thm_subtext_0}] #I #W ${agentIconColored} }#[default]"
+      setw -g window-status-current-format "#{?#{==:#{@agent_state},waiting},#[bg=#{@thm_red} fg=#{@thm_crust} bold underscore] #I #W ▲ ,#[bg=#{@thm_lavender} fg=#{@thm_crust} bold] #I #W ${agentIcon} }#[default]"
+      # Visiting a finished agent marks it as seen.
+      set-hook -g session-window-changed 'if -F "#{==:#{@agent_state},done}" "set -w @agent_state idle"'
 
       # ------------------------------------------------------------------
       # Key bindings
@@ -99,6 +128,21 @@
       bind -r C-h previous-window # prefix then Ctrl+h moves to the previous window (repeatable)
       bind -r C-l next-window # prefix then Ctrl+l moves to the next window (repeatable)
       bind Tab last-window # prefix+Tab jumps back to the previously active window
+
+      # Agent navigation.
+      bind Space run-shell -b "tmux-agents next" # prefix+Space: jump to the agent waiting longest (replaces next-layout)
+      bind -n M-Space run-shell -b "tmux-agents next" # Alt+Space: same, no prefix
+      bind a display-popup -E -w 85% -h 70% -T " agents " "tmux-agents pick" # prefix+a: agent dashboard with live preview
+      bind -n M-a display-popup -E -w 85% -h 70% -T " agents " "tmux-agents pick" # Alt+a: same, no prefix
+      bind -n M-1 select-window -t :=1 # Alt+1..9 select a window without the prefix
+      bind -n M-2 select-window -t :=2
+      bind -n M-3 select-window -t :=3
+      bind -n M-4 select-window -t :=4
+      bind -n M-5 select-window -t :=5
+      bind -n M-6 select-window -t :=6
+      bind -n M-7 select-window -t :=7
+      bind -n M-8 select-window -t :=8
+      bind -n M-9 select-window -t :=9
 
       # vi-style copy mode with system-clipboard yank.
       bind Enter copy-mode # prefix+Enter enters scrollback/copy mode
