@@ -43,6 +43,26 @@
         "type": "github"
       }
     },
+    "crew": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795975738,
+        "narHash": "sha256-pXNnrnZD9FS/+mU8B631lgTRE9PrY97FCDmpd5+9H4M=",
+        "owner": "benj2468",
+        "repo": "crew",
+        "rev": "7cdc0ed1f15f2337af6f392670588b7596770e90",
+        "type": "github"
+      },
+      "original": {
+        "owner": "benj2468",
+        "repo": "crew",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -278,6 +298,7 @@
       "inputs": {
         "agenix": "agenix",
         "catppuccin": "catppuccin",
+        "crew": "crew",
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
         "home-manager": "home-manager_2",

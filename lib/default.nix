@@ -26,6 +26,7 @@ let lib = inputs.nixpkgs.lib; in rec {
             nixpkgs.overlays = [
               localOverlays.default
               inputs.agenix.overlays.default
+              inputs.crew.overlays.default
             ];
           })
           ../host

@@ -1,5 +1,7 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
+  imports = [ inputs.crew.nixosModules.default ];
+
   haganah = {
     enable = true;
     users.enable = true;
@@ -37,7 +39,7 @@
       };
     in
     {
-      wayfinder-agents-ml = agent "ml"; # alias for `work ml`, valid before and after the roles refactor
+      # ml runs on crew (services.crew below).
       wayfinder-agents-security = agent "work security";
       wayfinder-agents-routing = agent "work routing";
       wayfinder-agents-firmware = agent "work firmware";
@@ -61,7 +63,6 @@
       };
     in
     {
-      wayfinder-agents-ml = at "*-*-* *:00:00";
       wayfinder-agents-security = at "*-*-* *:20:00";
       wayfinder-agents-routing = at "*-*-* *:40:00";
       wayfinder-agents-firmware = at "*-*-* *:50:00";
@@ -73,4 +74,22 @@
         timerConfig.OnCalendar = "*:0/3";
       };
     };
+
+  # The same team, moving to crew (github.com/benj2468/crew) one role at a
+  # time. crew shares run-loop.sh's state dir (so the same lock, runs and poke
+  # debounce files) and worktrees, and its units keep the old names, so the
+  # bash poke above still starts a moved role. To move another role, delete it
+  # from both attrsets above and add it to `schedule` here.
+  services.crew = {
+    enable = true;
+    user = "bcape";
+    projects.wayfinder = {
+      root = "/home/bcape/sources/wayfinder";
+      stateDir = "%h/.local/state/wayfinder-agents";
+      worktrees = "/home/bcape/sources/wt-agent-{role}";
+      unitPrefix = "wayfinder-agents-";
+      authors = [ "ml" "security" "routing" "firmware" ];
+      schedule.ml = "*-*-* *:00:00";
+    };
+  };
 }
