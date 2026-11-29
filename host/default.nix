@@ -20,6 +20,11 @@
     settings = {
       auto-allocate-uids = true;
       auto-optimise-store = true;
+      # Collect garbage during a build whenever free space drops below
+      # min-free, until max-free is free again, rather than waiting for the
+      # weekly gc timer (which a sleeping VM can miss).
+      min-free = 10 * 1024 * 1024 * 1024;
+      max-free = 20 * 1024 * 1024 * 1024;
       experimental-features = [
         "nix-command"
         "flakes"
@@ -56,6 +61,9 @@
 
   programs.nix-ld.enable = true;
   programs.nix-ld.libraries = [ ];
+
+  # Cap the system journal; uncapped it reached 3.8 GB on gantz.
+  services.journald.settings.Journal.SystemMaxUse = "500M";
 
   system = { inherit stateVersion; };
 }
