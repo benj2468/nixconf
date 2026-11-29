@@ -93,12 +93,13 @@ in
 
       # ------------------------------------------------------------------
       # Agent "traffic light" tabs (override catppuccin's window formats).
-      # A tab whose agent needs you turns solid red; others show a coloured state glyph.
+      # Inactive tabs are plain text; the active tab is a rounded pill. Waiting agents show red.
       # ------------------------------------------------------------------
       set -g status-interval 2 # refresh the agent counts every 2s
       set -g window-status-separator " " # one space between tabs
-      setw -g window-status-format "#{?#{==:#{@agent_state},waiting},#[bg=#{@thm_red} fg=#{@thm_crust} bold] #I #W ▲ ,#[bg=#{@thm_surface_0} fg=#{@thm_subtext_0}] #I #W ${agentIconColored} }#[default]"
-      setw -g window-status-current-format "#{?#{==:#{@agent_state},waiting},#[bg=#{@thm_red} fg=#{@thm_crust} bold underscore] #I #W ▲ ,#[bg=#{@thm_lavender} fg=#{@thm_crust} bold] #I #W ${agentIcon} }#[default]"
+      setw -g window-status-current-style default # drop the default underscore tmux layers on the active tab
+      setw -g window-status-format "#{?#{==:#{@agent_state},waiting},#[fg=#{@thm_red} bold]  #I #W ▲  ,#[fg=#{@thm_overlay_1}]  #I #W ${agentIconColored}  }#[default]" # inactive: plain text, spaces stand in for the caps so tabs don't shift
+      setw -g window-status-current-format "#{?#{==:#{@agent_state},waiting},#[fg=#{@thm_red}]#[bg=#{@thm_red} fg=#{@thm_crust} bold] #I #W ▲ #[fg=#{@thm_red} bg=#{@thm_mantle} nobold],#[fg=#{@thm_lavender}]#[bg=#{@thm_lavender} fg=#{@thm_crust} bold] #I #W ${agentIcon} #[fg=#{@thm_lavender} bg=#{@thm_mantle} nobold]}#[default]" # active: rounded lavender pill (red if its agent is waiting)
       # Visiting a finished agent marks it as seen.
       set-hook -g session-window-changed 'if -F "#{==:#{@agent_state},done}" "set -w @agent_state idle"'
 
