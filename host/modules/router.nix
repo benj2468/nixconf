@@ -55,9 +55,19 @@ let cfg = config.haganah.router; in
       internalInterfaces = [ cfg.bridgeName ];
     };
 
+    # DHCP for the bridge, plus DNS for the tailnet's haganah.net split
+    # route (answered from networking.hosts). The host's own resolver is
+    # systemd-resolved (haganah.nix), so dnsmasq stays out of resolv.conf,
+    # binds only its own interfaces (resolved's stub holds 127.0.0.53:53,
+    # and tailscale0 comes up after dnsmasq), and forwards the rest to
+    # resolved instead of reading an openresolv-generated upstream file.
     services.dnsmasq = {
       enable = true;
+      resolveLocalQueries = false;
       settings = {
+        bind-dynamic = true;
+        no-resolv = true;
+        server = [ "127.0.0.53" ];
         interface = [ cfg.bridgeName "tailscale0" ];
         dhcp-option = [
           "option:router,10.101.101.1"
