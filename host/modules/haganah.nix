@@ -94,8 +94,10 @@ in
 
         networking = {
 
-          # mkAfter puts this at the end of the list, rather than before 127.0.0.1
-          nameservers = lib.mkAfter [ "1.1.1.1" ];
+          # resolved's global DNS, alongside whatever networkd learns per
+          # link. Tailnet names never reach it: tailscale0's routing domains
+          # are more specific and win.
+          nameservers = [ "1.1.1.1" ];
 
           useNetworkd = true;
           networkmanager.enable = false;
@@ -116,13 +118,14 @@ in
           extraConfig = "makestep 1 -1";
         };
 
-        services.resolved.enable = false;
-        services.dnsmasq = {
-          enable = true;
-          settings.server = lib.mkAfter [
-            "1.1.1.1"
-          ];
-        };
+        # systemd-resolved, to match networkd. Tailscale drives it directly
+        # over D-Bus: MagicDNS and the split-DNS routes (haganah.net, the
+        # tailnet) land as routing domains on tailscale0, live, whenever the
+        # tailnet's DNS changes. The dnsmasq + openresolv chain this replaces
+        # only learned them through a resolvconf hook that silently did
+        # nothing when tailscaled's PATH lacked dbus-send, leaving tailnet
+        # names to whatever upstream answered first (1.1.1.1: NXDOMAIN).
+        services.resolved.enable = true;
 
         environment.systemPackages = with pkgs; [
           podman-compose
