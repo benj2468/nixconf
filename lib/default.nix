@@ -47,8 +47,6 @@ let lib = inputs.nixpkgs.lib; in rec {
     nixpkgs.overlays = [
       localOverlays.default
       inputs.agenix.overlays.default
-      # Built against pi's own pinned nixpkgs, not ours.
-      (final: _: { pi = inputs.pi.packages.${final.stdenv.hostPlatform.system}.default; })
     ];
   };
 

@@ -14,8 +14,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    pi.url = "github:earendil-works/pi/stable";
-
     # wayfinder's agent team orchestrator.
     crew = {
       url = "github:benj2468/crew";
