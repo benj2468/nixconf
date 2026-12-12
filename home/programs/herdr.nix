@@ -5,6 +5,11 @@ let
   keys = {
     prefix = "ctrl+a";
 
+    # prefix+? lists every binding. prefix+q detaches and leaves the panes running;
+    # `herdr server stop` kills them.
+    help = "prefix+?";
+    detach = "prefix+q";
+
     # prefix+r reloads config (tmux); herdr resize mode moves to prefix+alt+r.
     reload_config = "prefix+r";
     resize_mode = "prefix+alt+r";
@@ -95,6 +100,18 @@ in
     settings = {
       onboarding = false;
       inherit keys;
+
+      theme.name = "catppuccin";
+
+      ui = {
+        # Frame every pane, including a lone one, and name agent panes on their border.
+        pane_borders = "always";
+        pane_outer_borders = true;
+        show_agent_labels_on_pane_borders = true;
+        # catppuccin mocha blue rather than the default cyan.
+        accent = "#89b4fa";
+        status_indicators = "symbols";
+      };
     };
   };
 
