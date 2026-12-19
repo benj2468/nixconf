@@ -32,9 +32,23 @@
   # journalctl. The module turns on linger, which the service and each
   # session's memory cap need. A slot missed while the VM slept with the Mac
   # runs once on waking.
+  #
+  # The team runs as its own user, crew: not in wheel, docker or nix's
+  # trusted-users, so an agent session cannot become root or reach bcape's
+  # files. That is what lets wheel (bcape) sudo without a password below.
+  # crew has its own Claude login, its own copy of the GitHub App key
+  # (~crew/.config/crew/apps) and the state dir under ~crew.
+  users.groups.crew = { };
+  users.users.crew = {
+    isNormalUser = true;
+    group = "crew";
+    description = "crew agent teams";
+  };
+  security.sudo.wheelNeedsPassword = false;
+
   services.crew = {
     enable = true;
-    user = "bcape";
+    user = "crew";
     projects.wayfinder = {
       repo = "benj2468/wayfinder";
       stateDir = "~/.local/state/wayfinder-agents";
