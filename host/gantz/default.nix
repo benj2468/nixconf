@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, config, ... }:
 {
   imports = [ inputs.crew.nixosModules.default ];
 
@@ -41,9 +41,30 @@
       unitPrefix = "wayfinder-agents-";
     };
     # The dashboard, every project above under /p/<name>/, as its own unit
-    # (crew-dashboard). It has no login, so it stays on loopback: reach it with
-    # `ssh -N -L 4177:127.0.0.1:4177 gantz`, then http://localhost:4177/.
+    # (crew-dashboard). It has no login, so it listens on loopback only, and
+    # tailscale serve (below) puts it on the tailnet over HTTPS. allowedHosts
+    # is the name tailscale serve sends as Host; any other is refused.
     serveDashboard = true;
     socketAddr = "127.0.0.1:4177";
+    allowedHosts = [ "gantz.tail551489.ts.net" ];
+  };
+
+  # https://gantz.tail551489.ts.net:4177/ -> crew's dashboard. Tailnet only, a
+  # real certificate, nothing opened in the firewall. tailscaled keeps its
+  # serve config itself; this unit only writes it down here. Other services
+  # get their own --https=<port> the same way, leaving 443 free.
+  systemd.services.tailscale-serve-crew = {
+    description = "tailscale serve: crew's dashboard on :4177";
+    after = [ "tailscaled.service" ];
+    wants = [ "tailscaled.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${config.services.tailscale.package}/bin/tailscale serve --bg --https=4177 http://127.0.0.1:4177";
+      # tailscaled can be up before it is logged in.
+      Restart = "on-failure";
+      RestartSec = "15s";
+    };
   };
 }
