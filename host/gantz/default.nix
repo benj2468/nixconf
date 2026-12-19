@@ -40,5 +40,10 @@
       stateDir = "~/.local/state/wayfinder-agents";
       unitPrefix = "wayfinder-agents-";
     };
+    # The dashboard, every project above under /p/<name>/, as its own unit
+    # (crew-dashboard). It has no login, so it stays on loopback: reach it with
+    # `ssh -N -L 4177:127.0.0.1:4177 gantz`, then http://localhost:4177/.
+    serveDashboard = true;
+    socketAddr = "127.0.0.1:4177";
   };
 }
