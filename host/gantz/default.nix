@@ -49,6 +49,16 @@
   services.crew = {
     enable = true;
     user = "crew";
+    # The plugins bcape uses, less the ones that do not suit an unattended
+    # session: chrome-devtools (an MCP server, which crew never loads), the LSPs
+    # (rust-analyzer alone can take the whole 4.5 GB session cap), and rtk (its
+    # hook carries commands past the agents' deny list).
+    claudePlugins = [ "${inputs.ponytail}" ] ++ map (p: "${inputs.claude-plugins-official}/plugins/${p}") [
+      "pr-review-toolkit"
+      "frontend-design"
+      "skill-creator"
+      "claude-code-setup"
+    ];
     projects.wayfinder = {
       repo = "benj2468/wayfinder";
       stateDir = "~/.local/state/wayfinder-agents";

@@ -20,6 +20,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Claude Code plugins the crew sessions load (host/gantz).
+    ponytail = {
+      url = "github:DietrichGebert/ponytail/c01848810e995f356b91dfcf5d1d24fa8c5dda67";
+      flake = false;
+    };
+    claude-plugins-official = {
+      url = "github:anthropics/claude-plugins-official";
+      flake = false;
+    };
+
     # Dev things
 
     flake-parts.url = "github:hercules-ci/flake-parts";

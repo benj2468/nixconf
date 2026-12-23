@@ -40,6 +40,7 @@
       kubectl
       just
       ripgrep
+      rtk
     ];
 
 

@@ -43,6 +43,22 @@
         "type": "github"
       }
     },
+    "claude-plugins-official": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797625748,
+        "narHash": "sha256-URuxIAZKCaFV7MkCvO2aEQgp2JZGwfwFx2S6+on+L1Y=",
+        "owner": "anthropics",
+        "repo": "claude-plugins-official",
+        "rev": "c9308d8f85c0dd11919e9c9620743e5246980241",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anthropics",
+        "repo": "claude-plugins-official",
+        "type": "github"
+      }
+    },
     "crew": {
       "inputs": {
         "nixpkgs": [
@@ -50,11 +66,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798041704,
-        "narHash": "sha256-2kypMTDIT4q6DvE8qiJ7gGY62z3HYeHzA+Rztc6Pa34=",
+        "lastModified": 1798047314,
+        "narHash": "sha256-DrzbAlslU0hZV3dKA90ocAg6C1Ip4gKE1EvRBZyfK/0=",
         "owner": "benj2468",
         "repo": "crew",
-        "rev": "b1e865881b3fecacd78a9fcb7c62362386f030bd",
+        "rev": "26176765233681bce3f163e72a22341e69aa477c",
         "type": "github"
       },
       "original": {
@@ -242,15 +258,34 @@
         "type": "github"
       }
     },
+    "ponytail": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797270297,
+        "narHash": "sha256-HEOaEVuNmyjMYNSpZwHJxjfgYRbBqvaqqzYOs4zl7g8=",
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "rev": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "rev": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
         "catppuccin": "catppuccin",
+        "claude-plugins-official": "claude-plugins-official",
         "crew": "crew",
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
         "home-manager": "home-manager_2",
         "nixpkgs": "nixpkgs_2",
+        "ponytail": "ponytail",
         "treefmt": "treefmt"
       }
     },
