@@ -14,6 +14,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # claude-code, herdr-core and rtk. Keeps its own nixpkgs so cache.numtide.com hits.
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
     # wayfinder's agent team orchestrator.
     crew = {
       url = "github:benj2468/crew";

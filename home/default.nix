@@ -9,7 +9,6 @@
     ./programs/tmux.nix
     ./programs/direnv.nix
     ./programs/starship.nix
-    ./programs/herdr.nix
   ];
 
   catppuccin = {
@@ -41,6 +40,9 @@
       just
       ripgrep
       rtk
+      claude-code
+      herdr-core
+      flyctl
     ];
 
 

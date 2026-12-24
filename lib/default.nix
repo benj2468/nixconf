@@ -47,6 +47,9 @@ let lib = inputs.nixpkgs.lib; in rec {
     nixpkgs.overlays = [
       localOverlays.default
       inputs.agenix.overlays.default
+      (_final: prev: {
+        inherit (inputs.llm-agents.packages.${prev.stdenv.hostPlatform.system}) claude-code herdr-core rtk;
+      })
     ];
   };
 
