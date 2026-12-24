@@ -5,6 +5,7 @@
   haganah = {
     enable = true;
     users.enable = true;
+    useRemoteBuilder = true;
   };
 
   # Bootloader.

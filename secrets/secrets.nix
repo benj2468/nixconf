@@ -31,7 +31,7 @@ in
   "haganah-nix-cache-1.age".publicKeys = users ++ machines;
   "haganah-nix-cache-r2.age".publicKeys = users ++ machines;
   "ci-private-key.age".publicKeys = users ++ machines;
-  # The key the haganah hosts' nix daemons use to reach rabin as a remote
-  # builder (nix.sshServe there, nix.buildMachines everywhere else).
+  # The key the haganah hosts' nix daemons use to reach nixbuild.net
+  # (nix.buildMachines, host/modules/haganah.nix).
   "haganah-builder-key.age".publicKeys = users ++ machines;
 }

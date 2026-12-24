@@ -15,28 +15,25 @@ let
     publicKey = "haganah-nix-cache-1:AqKW0D4ff5y5TeFPMfl10EIQqMpDC+zhIU3hWWDMGNM=";
     # Uploads only: every narinfo records its own compression, so readers
     # don't care, and zstd is several times faster than the default xz.
-    pushUrl = "s3://haganah-nix-cache?endpoint=90158d26c50c77657b996f24c7d44142.r2.cloudflarestorage.com&region=auto&compression=zstd";
+    # Signs on upload too: outputs built on nixbuild.net arrive here without
+    # this key's signature.
+    pushUrl = "s3://haganah-nix-cache?endpoint=90158d26c50c77657b996f24c7d44142.r2.cloudflarestorage.com&region=auto&compression=zstd&secret-key=${config.age.secrets.haganah-nix-cache-1.path}";
     # Paths built here and not yet uploaded, one per line.
     queue = "/var/lib/haganah-nix-cache/queue";
   };
 
-  # rabin, the one x86_64 haganah host, builds x86_64 closures for the rest
-  # over ssh-ng (it serves its store with nix.sshServe, host/rabin). Reached
-  # over Tailscale. The public half of the haganah-builder-key age secret
-  # is the key rabin accepts; rabin's host key is the one secrets.nix names.
+  # nixbuild.net builds x86_64 closures over plain ssh. The public half of the
+  # haganah-builder-key age secret is registered with the account there.
   builder = {
-    hostName = "rabin";
-    address = "100.73.51.55";
-    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAeofWvYHMVo+FKERUYbIpTsWzFP3EJ7j20bsc9pwByi";
-    clientKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMDUBkw3sVHJEfWADN1kyFCNDYQGevdKzj6ZF7u/Lbfz haganah-builder";
+    hostName = "eu.nixbuild.net";
+    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM";
   };
-  isBuilder = config.networking.hostName == builder.hostName;
 
   # nix's post-build hook. It runs synchronously after every build, blocking
   # the build loop, and a non-zero exit fails the build — so it only records
   # the outputs and never fails; the upload happens in
-  # haganah-nix-cache-push, off the build's critical path. The outputs are
-  # already signed (secret-key-files), so they upload as they are.
+  # haganah-nix-cache-push, off the build's critical path. It also runs
+  # here for what the remote builder built, so that reaches the cache as well.
   enqueueHook = pkgs.writeShellScript "haganah-nix-cache-enqueue" ''
     set -f
     mkdir -p "$(dirname ${nixCache.queue})" 2>/dev/null
@@ -56,9 +53,7 @@ in
       default = true;
     };
 
-    useRemoteBuilder = lib.mkEnableOption "building x86_64-linux derivations on rabin" // {
-      default = !isBuilder;
-    };
+    useRemoteBuilder = lib.mkEnableOption "building x86_64-linux derivations on nixbuild.net";
   };
 
   config = lib.mkIf cfg.enable (
@@ -275,17 +270,6 @@ in
         systemd.tmpfiles.rules = [ "d ${builtins.dirOf nixCache.queue} 0700 root root -" ];
 
       }
-      (lib.mkIf isBuilder {
-        nix.sshServe = {
-          enable = true;
-          protocol = "ssh-ng";
-          write = true;
-          # Remote builds hand rabin derivations, which only a trusted user
-          # may build; the forced command keeps the key to nix-daemon --stdio.
-          trusted = true;
-          keys = [ builder.clientKey ];
-        };
-      })
       (lib.mkIf cfg.useRemoteBuilder {
         age.secrets.haganah-builder-key = libx.mkSecret "haganah-builder-key" {
           mode = "400";
@@ -294,22 +278,23 @@ in
         };
 
         nix.buildMachines = [{
-          hostName = builder.address;
-          protocol = "ssh-ng";
-          sshUser = "nix-ssh";
+          inherit (builder) hostName;
           sshKey = config.age.secrets.haganah-builder-key.path;
           systems = [ "x86_64-linux" ];
-          maxJobs = 4;
+          # nixbuild.net does its own scheduling; this only has to be high.
+          maxJobs = 100;
           supportedFeatures = [ "nixos-test" "benchmark" "big-parallel" "kvm" ];
         }];
-        # rabin fetches what it can from the caches itself rather than having
-        # it all copied up from here.
+        # The builder fetches what it can from the caches itself rather than
+        # having it all copied up from here.
         nix.settings.builders-use-substitutes = true;
 
-        programs.ssh.knownHosts.rabin = {
-          hostNames = [ builder.hostName builder.address ];
-          publicKey = builder.hostKey;
-        };
+        # Keeps the connection up through a long silent build.
+        programs.ssh.extraConfig = ''
+          Host ${builder.hostName}
+            ServerAliveInterval 60
+        '';
+        programs.ssh.knownHosts.${builder.hostName}.publicKey = builder.hostKey;
       })
       (lib.mkIf cfg.enableTailscale {
         services.tailscale = {
