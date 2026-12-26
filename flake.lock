@@ -72,23 +72,6 @@
         "type": "github"
       }
     },
-    "chrome-devtools-mcp": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792072879,
-        "narHash": "sha256-jx3BCVKDo0vjt8IwfLy7ghpDiB0cbisqG+EJAhFSoT0=",
-        "owner": "ChromeDevTools",
-        "repo": "chrome-devtools-mcp",
-        "rev": "a878bcad39584337e055778353246820deafa7c0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ChromeDevTools",
-        "ref": "chrome-devtools-mcp-v1.11.0",
-        "repo": "chrome-devtools-mcp",
-        "type": "github"
-      }
-    },
     "claude-plugins-official": {
       "flake": false,
       "locked": {
@@ -383,7 +366,6 @@
       "inputs": {
         "agenix": "agenix",
         "catppuccin": "catppuccin",
-        "chrome-devtools-mcp": "chrome-devtools-mcp",
         "claude-plugins-official": "claude-plugins-official",
         "crew": "crew",
         "flake-parts": "flake-parts",
