@@ -13,6 +13,8 @@ let
   plugins = official // {
     inherit (inputs) ponytail chrome-devtools-mcp caveman andrej-karpathy-skills;
     context7 = "${inputs.context7}/plugins/claude/context7";
+    # A plain skill, not a plugin, so it is /crew.
+    crew = "${inputs.crew}/skills/crew";
   };
 in
 {
