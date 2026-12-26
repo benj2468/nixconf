@@ -43,6 +43,7 @@ let lib = inputs.nixpkgs.lib; in rec {
     imports = [
       inputs.catppuccin.homeModules.catppuccin
       ../home
+      (import ../home/programs/claude-code.nix inputs)
     ];
     nixpkgs.overlays = [
       localOverlays.default

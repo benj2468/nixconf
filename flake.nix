@@ -23,13 +23,29 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Claude Code plugins the crew sessions load (host/gantz).
+    # Claude Code plugins, for home/programs/claude-code.nix and the crew sessions (host/gantz).
     ponytail = {
       url = "github:DietrichGebert/ponytail/c01848810e995f356b91dfcf5d1d24fa8c5dda67";
       flake = false;
     };
     claude-plugins-official = {
       url = "github:anthropics/claude-plugins-official";
+      flake = false;
+    };
+    chrome-devtools-mcp = {
+      url = "github:ChromeDevTools/chrome-devtools-mcp/chrome-devtools-mcp-v1.11.0";
+      flake = false;
+    };
+    context7 = {
+      url = "github:upstash/context7";
+      flake = false;
+    };
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
+    andrej-karpathy-skills = {
+      url = "github:forrestchang/andrej-karpathy-skills";
       flake = false;
     };
 

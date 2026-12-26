@@ -40,7 +40,6 @@
       just
       ripgrep
       rtk
-      claude-code
       herdr-core
       flyctl
     ];
