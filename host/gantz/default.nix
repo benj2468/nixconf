@@ -65,6 +65,11 @@
       stateDir = "~/.local/state/wayfinder-agents";
       unitPrefix = "wayfinder-agents-";
     };
+    projects.crew = {
+      repo = "benj2468/crew";
+      stateDir = "~/.local/state/crew-agents";
+      unitPrefix = "crew-agents-";
+    };
     # The dashboard, every project above under /p/<name>/, as its own unit
     # (crew-dashboard). It has no login, so it listens on loopback only, and
     # tailscale serve (below) puts it on the tailnet over HTTPS. allowedHosts
