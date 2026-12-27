@@ -54,16 +54,18 @@ let lib = inputs.nixpkgs.lib; in rec {
     ];
   };
 
-  mkHostHome = { username, host }: {
-    "${username}@${host.config.networking.hostName}" = inputs.home-manager.lib.homeManagerConfiguration {
-      inherit (host) pkgs;
-      extraSpecialArgs = {
-        inherit username inputs stateVersion;
-      };
+  # home/hosts/<hostname>.nix, if there is one, layers on top of the shared home config.
+  mkHostHome = { username, host }:
+    let hostModule = ../home/hosts + "/${host.config.networking.hostName}.nix"; in {
+      "${username}@${host.config.networking.hostName}" = inputs.home-manager.lib.homeManagerConfiguration {
+        inherit (host) pkgs;
+        extraSpecialArgs = {
+          inherit username inputs stateVersion;
+        };
 
-      modules = [ homeModule ];
+        modules = [ homeModule ] ++ lib.optional (lib.pathExists hostModule) hostModule;
+      };
     };
-  };
 
 
   mkHome = { username, hosts }: lib.mergeAttrsList (map (host: mkHostHome { inherit username host; }) hosts);
