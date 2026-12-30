@@ -32,7 +32,7 @@ in
     # mkDefault, so home/hosts/<hostname>.nix or a flake importing homeModules.default can override; hooks append.
     claudeSettings = lib.mapAttrs (_: lib.mkDefault)
       {
-        model = "opus";
+        model = "claude-opus-5-5";
         theme = "dark";
         editorMode = "vim";
         awaySummaryEnabled = false;
